@@ -1,0 +1,67 @@
+---
+title: 🚀 Setup
+description: Pair your TV, run mcp-gtv from source, and register it with your MCP client.
+---
+
+mcp-gtv isn't on npm yet, so you run it from a clone. You need Node.js 22 or
+later.
+
+## 📺 Pair your TV
+
+[`gtv-cli`](/projects/gtv-cli) does the pairing, not this server:
+
+```sh
+npx @kud/gtv-cli pair
+```
+
+Follow the PIN prompt on the TV. The paired device goes into
+`~/.config/gtv/config.json`, the shared store that mcp-gtv reads. Once per device is
+enough.
+
+## 📦 Get the server
+
+```sh
+git clone https://github.com/kud/mcp-gtv.git
+cd mcp-gtv
+npm install
+```
+
+## 🔧 Register it with your MCP client
+
+The server speaks stdio and needs no environment variables. It works with any
+MCP-compatible client: Claude Desktop, Claude Code, Cursor, Cline, Zed and others.
+Point yours at your clone:
+
+```json
+{
+  "mcpServers": {
+    "mcp-gtv": {
+      "command": "npx",
+      "args": ["tsx", "/path/to/mcp-gtv/src/index.ts"]
+    }
+  }
+}
+```
+
+- **Claude Desktop** — edit `claude_desktop_config.json` (Settings → Developer →
+  Edit Config).
+- **Claude Code** — add it to `.mcp.json` in your project root. The clone ships its
+  own, so opening the repository in Claude Code is enough to try it.
+- **Cursor** — add it to `.cursor/mcp.json`.
+
+Once the package is published, `npx -y @kud/mcp-gtv` will replace the clone.
+
+## 💬 Try it
+
+> "What app is open on the TV right now?"
+
+> "Open Netflix."
+
+> "Turn up the volume."
+
+> "Go back to the home screen."
+
+> "Type 'Blade Runner' into the search field."
+
+The [tools](/projects/mcp-gtv/docs/tools) page lists what the server can do, and
+[limitations](/projects/mcp-gtv/docs/limitations) what it can't.

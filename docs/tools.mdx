@@ -1,0 +1,81 @@
+---
+title: 🧰 Tools
+description: The six tools mcp-gtv exposes, with every remote key and every app it knows by name.
+---
+
+mcp-gtv exposes **six tools**. Commands go to the current device, and the three
+that control the TV answer with its resulting state, so the model can check that
+its action landed.
+
+| Tool               | Description                                      | Argument         |
+| ------------------ | ------------------------------------------------ | ---------------- |
+| `gtv_list_devices` | List the paired devices, marking the current one | —                |
+| `gtv_set_device`   | Switch the current device, by host (IP) or name  | `device: string` |
+| `gtv_get_state`    | Read the current device's live state             | —                |
+| `gtv_send_key`     | Press a remote key                               | `key: string`    |
+| `gtv_type_text`    | Type text into the focused field                 | `text: string`   |
+| `gtv_launch_app`   | Launch an app by name, ID or deep-link URI       | `app: string`    |
+
+## 📡 The state
+
+`gtv_get_state` returns the TV's name and host, plus the four fields every control
+tool sends back:
+
+| Field        | Description                                                   |
+| ------------ | ------------------------------------------------------------- |
+| `connected`  | Whether the session with the TV is up                         |
+| `powered`    | Whether the TV is on                                          |
+| `currentApp` | The foreground app: its package, and its name when it's known |
+| `volume`     | The volume, as the TV reports it                              |
+
+## 🎮 `gtv_send_key`
+
+Sends one key press. Power and volume keys wait for the TV to report the change
+before they answer; the others wait a moment and return.
+
+```
+home  back  power  up  down  left  right  select
+play  stop  next   prev  fwd  rwd
+vol-up  vol-down  mute
+menu  search  sleep  wakeup  input  enter
+channel-up  channel-down  info  guide  settings
+```
+
+## ⌨️ `gtv_type_text`
+
+Types straight into the focused field through the TV's input method, with no keycode
+mapping. Focus the field first.
+
+## 🚀 `gtv_launch_app`
+
+Takes an app's ID or name, in any case, and waits up to 5 seconds for the TV to
+report the new foreground app. The answer carries a `confirmed` flag, and a note when
+it's `false`.
+
+| ID            | App           |
+| ------------- | ------------- |
+| `netflix`     | Netflix       |
+| `youtube`     | YouTube       |
+| `primevideo`  | Prime Video   |
+| `plex`        | Plex          |
+| `putio`       | Put.io        |
+| `arte`        | Arte          |
+| `disney`      | Disney+       |
+| `spotify`     | Spotify       |
+| `twitch`      | Twitch        |
+| `max`         | Max           |
+| `appletv`     | Apple TV      |
+| `crunchyroll` | Crunchyroll   |
+| `paramount`   | Paramount+    |
+| `peacock`     | Peacock       |
+| `ytmusic`     | YouTube Music |
+| `jellyfin`    | Jellyfin      |
+| `kodi`        | Kodi          |
+| `vlc`         | VLC           |
+| `deezer`      | Deezer        |
+
+For anything else, pass a deep-link URI (`intent://...`, or
+`market://launch?id=com.example.app`).
+
+A launch can open the Play Store page instead of the app: see
+[limitations](/projects/mcp-gtv/docs/limitations).

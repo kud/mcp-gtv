@@ -1,0 +1,34 @@
+---
+title: 🚧 Limitations
+description: What mcp-gtv can't do over the Android TV remote protocol, and what to do instead.
+---
+
+The server is good at single actions it can confirm: opening an app, controlling
+playback, changing the volume, typing into a search field, checking which app is
+open. It is not suited to finding its way around inside an app.
+
+## 🙈 It can't see the screen
+
+The Android TV remote protocol reports the power state, the volume and the
+foreground app's package. It never sends what's on screen, where the focus is or how
+a menu is laid out, so moving through menus, folders or lists is guesswork. That
+would take ADB or computer vision, which is deliberately out of scope.
+
+## 🏪 An app may open in the Play Store
+
+Apps launch through `market://launch?id=<package>`. The Play Store may start the app
+straight away or show its page with an **Open** button, even when the app is
+installed. The remote protocol offers no reliable direct launch. When the page
+opens, send `select` to press the button.
+
+## 📺 One device at a time
+
+Every tool acts on the device chosen with `gtv_set_device`, or on the current one in
+the config. The server can't pair a TV: do that first, as described in
+[setup](/projects/mcp-gtv/docs/setup).
+
+## 🐢 The first call is slower
+
+The first call opens a TLS connection and waits for the TV's state to settle: 350 ms
+of quiet, 2 seconds at most. Later calls reuse the session and answer almost at
+once. If the TV doesn't answer within 8 seconds, the call fails with a timeout.
